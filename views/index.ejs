@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>HCMUT Cinema Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --hcmut-blue: #034ea2; --hcmut-light: #e6f0f9; --hcmut-hover: #003580; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        
+        .navbar-custom { background-color: var(--hcmut-blue); box-shadow: 0 4px 12px rgba(3, 78, 162, 0.15); padding: 10px 0; }
+        .brand-text { color: white; font-weight: 700; font-size: 1.4rem; letter-spacing: 1px; }
+        .nav-link-custom { color: rgba(255,255,255,0.8); margin-left: 20px; text-decoration: none; font-weight: 500; transition: 0.3s; }
+        .nav-link-custom:hover, .nav-link-custom.active { color: white; border-bottom: 2px solid #fff; }
+
+        .card-table { border: none; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; border-top: 4px solid var(--hcmut-blue); }
+        .table thead { background-color: var(--hcmut-light); color: var(--hcmut-blue); border-bottom: 2px solid var(--hcmut-blue); }
+        .table-hover tbody tr:hover { background-color: var(--hcmut-light); }
+        .btn-hcmut { background-color: var(--hcmut-blue); color: white; border-radius: 4px; border: none; padding: 8px 16px; }
+        .btn-hcmut:hover { background-color: var(--hcmut-hover); color: white; transform: translateY(-1px); }
+        .footer { text-align: center; margin-top: 50px; color: #888; font-size: 0.85rem; padding-bottom: 20px; }
+
+        /* CSS HIỆU ỨNG TRƯỢT (SPA) */
+        #app-container { transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out; width: 100%; position: absolute; top: 0; left: 0; min-height: 100vh; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; }
+        .slide-in-right { transform: translateX(100%); opacity: 0; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; }
+        .slide-in-left { transform: translateX(-100%); opacity: 0; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="navbar-custom mb-4 sticky-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <img src="/images/logo-hcmut.png" alt="HCMUT Logo" height="50" class="me-3">
+                <div class="d-flex flex-column">
+                    <span class="brand-text">HCMUT CINEMA</span>
+                    <small class="text-white-50" style="font-size: 0.75rem;">Khoa Khoa học & Kỹ thuật Máy tính</small>
+                </div>
+            </div>
+            <div>
+                <a href="/" class="nav-link-custom active"><i class="fas fa-database me-1"></i> Quản Lý Suất Chiếu</a>
+                <a href="/tienich" class="nav-link-custom"><i class="fas fa-tools me-1"></i> Tiện Ích</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 style="color: var(--hcmut-blue); border-left: 5px solid var(--hcmut-blue); padding-left: 15px;">Danh Sách Lịch Chiếu</h4>
+            <a href="/them" class="btn btn-hcmut shadow-sm"><i class="fas fa-plus-circle me-2"></i> Thêm Suất Mới</a>
+        </div>
+
+        <div class="card card-table">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th class="py-3 ps-4">ID</th>
+                            <th>Tên Phim</th>
+                            <th>Rạp / Phòng</th>
+                            <th>Thời Gian</th>
+                            <th>Định Dạng</th>
+                            <th>Ngôn Ngữ</th>
+                            <th class="text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white">
+                        <% if (dsSuatChieu.length > 0) { %>
+                            <% dsSuatChieu.forEach(function(sc) { %>
+                                <tr>
+                                    <td class="ps-4 fw-bold text-muted">#<%= sc.ID_SuatChieu %></td>
+                                    
+                                    <td class="fw-bold" style="color: var(--hcmut-blue);">
+                                        <% if(sc.GioiHanTuoi > 0) { %>
+                                            <span class="badge bg-danger me-1"><%= sc.GioiHanTuoi %>+</span>
+                                        <% } %>
+                                        <%= sc.TenPhim %>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-light text-dark border"><%= sc.TenRap %></span><br>
+                                        <small class="text-muted"><%= sc.TenPhong %></small>
+                                    </td>
+
+                                    <td class="text-dark"><%= new Date(sc.ThoiGianBatDau).toLocaleString('vi-VN') %></td>
+                                    <td>
+                                        <% if(sc.DinhDang == 'IMAX') { %>
+                                            <span class="badge bg-info text-dark"><%= sc.DinhDang %></span>
+                                        <% } else if(sc.DinhDang == '3D') { %>
+                                            <span class="badge bg-warning text-dark"><%= sc.DinhDang %></span>
+                                        <% } else { %>
+                                            <span class="badge" style="background-color: var(--hcmut-blue);"><%= sc.DinhDang %></span>
+                                        <% } %>
+                                    </td>
+                                    <td><%= sc.NgonNgu %></td>
+                                    <td class="text-center">
+                                        <button onclick="xoa('<%= sc.ID_SuatChieu %>')" class="btn btn-sm btn-outline-danger border-0"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr><td colspan="7" class="text-center py-5 text-muted">Chưa có dữ liệu lịch chiếu.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="footer">&copy; 2026 HCMUT - Vietnam National University Ho Chi Minh City</div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Lấy tham số trên thanh địa chỉ (URL)
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+        const msg = urlParams.get('msg');
+
+        // 2. Nếu Server báo LỖI (status = error)
+        if (status === 'error') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Không thể xóa!',
+                text: msg || 'Dữ liệu đang được sử dụng.',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Đã hiểu'
+            }).then(() => {
+                // Xóa tham số trên URL để F5 không bị hiện lại
+                window.history.replaceState(null, null, window.location.pathname);
+            });
+        }
+        
+        // 3. Nếu Server báo THÀNH CÔNG (status = success)
+        else if (status === 'success') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Đã xóa!',
+                text: 'Suất chiếu đã được xóa khỏi hệ thống.',
+                timer: 1500,
+                showConfirmButton: false
+            }).then(() => {
+                window.history.replaceState(null, null, window.location.pathname);
+            });
+        }
+    });
+    // Hàm xóa suất chiếu
+    function xoa(id) {
+        Swal.fire({
+            title: 'Xóa dữ liệu?', text: "Hành động này sẽ xóa suất chiếu khỏi CSDL!", icon: 'warning',
+            showCancelButton: true, confirmButtonColor: '#034ea2', cancelButtonColor: '#6c757d', confirmButtonText: 'Đồng ý xóa'
+        }).then((result) => { if (result.isConfirmed) window.location.href = `/xoa/${id}`; })
+    }
+
+    // SCRIPT CHUYỂN TRANG MƯỢT (SPA)
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('a.nav-link-custom').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '/' || href === '/tienich') {
+                    e.preventDefault();
+                    let direction = 'next';
+                    if (window.location.pathname === '/tienich' && href === '/') direction = 'back';
+                    handlePageTransition(href, direction);
+                }
+            });
+        });
+    });
+
+    async function handlePageTransition(url, direction) {
+        const container = document.getElementById('app-container');
+        if (direction === 'next') container.classList.add('slide-out-left');
+        else container.classList.add('slide-out-right');
+
+        try {
+            const response = await fetch(url);
+            const text = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            const newContent = doc.querySelector('#app-container').innerHTML;
+
+            setTimeout(() => {
+                container.innerHTML = newContent;
+                container.classList.remove('slide-out-left', 'slide-out-right');
+                
+                if (direction === 'next') container.classList.add('slide-in-right');
+                else container.classList.add('slide-in-left');
+
+                requestAnimationFrame(() => { container.classList.remove('slide-in-right', 'slide-in-left'); });
+                window.history.pushState({}, '', url);
+                executeScripts(doc);
+
+                // Gán lại sự kiện click cho menu mới
+                document.querySelectorAll('a.nav-link-custom').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        const href = this.getAttribute('href');
+                        if (href === '/' || href === '/tienich') {
+                            e.preventDefault();
+                            let dir = (window.location.pathname === '/tienich' && href === '/') ? 'back' : 'next';
+                            handlePageTransition(href, dir);
+                        }
+                    });
+                });
+            }, 400);
+        } catch (error) { window.location.href = url; }
+    }
+
+    function executeScripts(sourceDoc) {
+        const scripts = sourceDoc.querySelectorAll('script');
+        scripts.forEach(oldScript => {
+            if (!oldScript.innerText.includes('handlePageTransition')) {
+                const newScript = document.createElement("script");
+                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                document.body.appendChild(newScript);
+            }
+        });
+    }
+</script>
+</body>
+</html>

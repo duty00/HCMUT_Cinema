@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Suất Chiếu - HCMUT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --hcmut-blue: #034ea2; }
+        body { background-color: #f0f4f8; font-family: 'Segoe UI', sans-serif; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .card-add { border-radius: 8px; box-shadow: 0 10px 40px rgba(3, 78, 162, 0.1); width: 100%; max-width: 700px; border-top: 5px solid var(--hcmut-blue); background: white; }
+        .card-header { padding: 20px; text-align: center; font-weight: bold; font-size: 1.5rem; color: var(--hcmut-blue); border-bottom: 1px solid #eee; }
+        .form-label { font-weight: 600; color: #444; }
+        .btn-submit { background-color: var(--hcmut-blue); color: white; width: 100%; padding: 12px; font-weight: bold; border: none; border-radius: 4px; }
+        .btn-submit:hover { background-color: #003580; }
+    </style>
+</head>
+<body>
+<div class="card card-add">
+    <div class="card-header">THÊM SUẤT CHIẾU MỚI</div>
+    <div class="card-body p-4">
+        <% if (typeof error !== 'undefined') { %> <div class="alert alert-danger"><%= error %></div> <% } %>
+        <form action="/luu" method="POST">
+            <div class="mb-3">
+                <label class="form-label">Chọn Phim</label>
+                <select name="idPhim" id="selectPhim" class="form-select" onchange="filterLanguage()">
+                    <% dsPhim.forEach(function(p) { %> <option value="<%= p.ID_Phim %>" data-lang="<%= p.NgonNguHoTro %>"><%= p.TenPhim %></option> <% }); %>
+                </select>
+                <small class="text-muted" id="hintLang">Hỗ trợ: ...</small>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Định Dạng</label>
+                    <select name="dinhDang" id="selectDinhDang" class="form-select" onchange="filterRoom()">
+                        <option value="2D">2D Standard</option><option value="3D">3D Experience</option><option value="IMAX">IMAX</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phòng Chiếu Phù Hợp</label>
+                    <select name="idPhong" id="selectPhong" class="form-select">
+                        <% dsPhong.forEach(function(ph) { %> <option value="<%= ph.ID_Phong %>" data-type="<%= ph.LoaiPhong %>"><%= ph.TenPhongHienThi %></option> <% }); %>
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-6"><label class="form-label">Thời Gian</label><input type="datetime-local" name="thoiGian" class="form-control" required></div>
+                <div class="col-md-6">
+                    <label class="form-label">Ngôn Ngữ</label>
+                    <select name="ngonNgu" id="selectNgonNgu" class="form-select">
+                        <option value="Phụ Đề">Phụ Đề</option><option value="Lồng Tiếng">Lồng Tiếng</option><option value="Tiếng Anh">Tiếng Anh</option><option value="Tiếng Nhật">Tiếng Nhật</option><option value="Tiếng Việt">Tiếng Việt</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-submit">XÁC NHẬN TẠO LỊCH</button>
+            <div class="text-center mt-2"><a href="/" class="text-decoration-none text-muted">Quay lại</a></div>
+        </form>
+    </div>
+</div>
+<script>
+    function filterLanguage() {
+        const movieSelect = document.getElementById('selectPhim'); const langSelect = document.getElementById('selectNgonNgu'); const hint = document.getElementById('hintLang');
+        const allowedLangs = movieSelect.options[movieSelect.selectedIndex].getAttribute('data-lang') || "";
+        hint.innerText = "Hỗ trợ: " + allowedLangs; hint.style.color = "#034ea2";
+        let firstValid = null;
+        for (let i = 0; i < langSelect.options.length; i++) {
+            const opt = langSelect.options[i];
+            if (allowedLangs.includes(opt.value)) { opt.style.display = 'block'; opt.disabled = false; if (!firstValid) firstValid = opt.value; } 
+            else { opt.style.display = 'none'; opt.disabled = true; }
+        }
+        if (firstValid) langSelect.value = firstValid;
+    }
+
+    // --- ĐÂY LÀ ĐOẠN ĐÃ FIX LỖI NULL ---
+    function filterRoom() {
+        const formatSelect = document.getElementById('selectDinhDang'); 
+        const roomSelect = document.getElementById('selectPhong'); 
+        const format = formatSelect.value;
+        
+        let firstValid = null; // Biến lưu ID phòng hợp lệ đầu tiên
+
+        for (let i = 0; i < roomSelect.options.length; i++) {
+            const opt = roomSelect.options[i]; 
+            const roomType = opt.getAttribute('data-type'); 
+            let show = false;
+
+            if (format === 'IMAX') { if (roomType === 'IMAX') show = true; } 
+            else if (format === '3D') { if (roomType === '3D' || roomType === '4DX') show = true; } 
+            else { if (roomType === '2D' || roomType === 'VIP' || roomType === 'Sweetbox') show = true; }
+
+            if (show) { 
+                opt.style.display = 'block'; 
+                opt.disabled = false; // Mở khóa
+                if (!firstValid) firstValid = opt.value; // Lưu lại ID phòng đầu tiên tìm thấy
+            } else { 
+                opt.style.display = 'none'; 
+                opt.disabled = true; // Khóa lại
+                opt.selected = false; // Bỏ chọn
+            }
+        }
+        
+        // Tự động chọn phòng hợp lệ đầu tiên (Fix lỗi ID_Phong null)
+        if (firstValid) {
+            roomSelect.value = firstValid;
+        } else {
+            roomSelect.value = ""; // Nếu không có phòng nào thì để rỗng (tránh giữ ID cũ)
+        }
+    }
+    // ------------------------------------
+
+    window.onload = function() { filterLanguage(); filterRoom(); }
+</script>
+</body>
+</html>

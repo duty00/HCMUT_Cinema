@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tiện Ích - HCMUT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --hcmut-blue: #034ea2; --hcmut-hover: #003580; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
+        .navbar-custom { background-color: var(--hcmut-blue); box-shadow: 0 4px 12px rgba(3, 78, 162, 0.15); padding: 10px 0; }
+        .brand-text { color: white; font-weight: 700; font-size: 1.4rem; letter-spacing: 1px; }
+        .nav-link-custom { color: rgba(255,255,255,0.8); margin-left: 20px; text-decoration: none; font-weight: 500; }
+        .nav-link-custom:hover, .nav-link-custom.active { color: white; border-bottom: 2px solid #fff; }
+        .card-tool { border: none; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; background: white; border-top: 4px solid var(--hcmut-blue); }
+        .card-tool:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(3, 78, 162, 0.15); }
+        .btn-hcmut { background-color: var(--hcmut-blue); color: white; border: none; font-weight: 600; padding: 10px; width: 100%; border-radius: 4px; }
+        .btn-hcmut:hover { background-color: var(--hcmut-hover); color: white; }
+        .result-box { margin-top: 15px; padding: 15px; background: #eef6fc; border: 1px dashed var(--hcmut-blue); border-radius: 4px; text-align: center; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+
+        /* SPA Slide */
+        #app-container { transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out; width: 100%; position: absolute; top: 0; left: 0; min-height: 100vh; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; }
+        .slide-in-right { transform: translateX(100%); opacity: 0; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; }
+        .slide-in-left { transform: translateX(-100%); opacity: 0; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="navbar-custom mb-5 sticky-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <img src="/images/logo-hcmut.png" height="50" class="me-3" alt="Logo HCMUT">
+                <div class="d-flex flex-column">
+                    <span class="brand-text">HCMUT TOOLS</span>
+                    <small class="text-white-50" style="font-size: 0.75rem;">Khoa Khoa học & Kỹ thuật Máy tính</small>
+                </div>
+            </div>
+            <div>
+                <a href="/" class="nav-link-custom"><i class="fas fa-database me-1"></i> Quản Lý Suất Chiếu</a>
+                <a href="/tienich" class="nav-link-custom active"><i class="fas fa-tools me-1"></i> Tiện Ích</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card card-tool p-4 h-100">
+                    <h4 style="color: var(--hcmut-blue);" class="mb-4 fw-bold"><i class="fas fa-graduation-cap"></i> Tra Cứu Điểm Tích Lũy</h4>
+                    <div class="mb-3">
+                        <label class="form-label text-muted fw-bold">Mã Số Khách Hàng (ID)</label>
+                        <input type="number" id="idKhach" class="form-control form-control-lg bg-light" placeholder="Nhập ID...">
+                    </div>
+                    <button onclick="checkDiem()" class="btn btn-hcmut mb-3 shadow-sm">Tra Cứu</button>
+                    <div class="result-box" id="resDiem">---</div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-tool p-4 h-100">
+                    <h4 style="color: var(--hcmut-blue);" class="mb-4 fw-bold"><i class="fas fa-chair"></i> Kiểm Tra Chỗ Ngồi</h4>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="small text-muted fw-bold">Suất Chiếu ID</label><input type="number" id="idSuat" class="form-control bg-light"></div>
+                        <div class="col-6"><label class="small text-muted fw-bold">Phòng ID</label><input type="number" id="idPhong" class="form-control bg-light"></div>
+                        <div class="col-6"><label class="small text-muted fw-bold">Hàng (A,B...)</label><input type="text" id="hang" class="form-control bg-light text-uppercase"></div>
+                        <div class="col-6"><label class="small text-muted fw-bold">Cột (1,2...)</label><input type="number" id="cot" class="form-control bg-light"></div>
+                    </div>
+                    <button onclick="checkGhe()" class="btn btn-hcmut mb-3 shadow-sm">Kiểm Tra Trạng Thái</button>
+                    <div class="result-box" id="resGhe">---</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function checkDiem() {
+        const id = document.getElementById('idKhach').value;
+        if(!id) return Swal.fire('Thiếu thông tin', 'Vui lòng nhập ID Khách hàng', 'info');
+        document.getElementById('resDiem').innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+        try {
+            const res = await fetch('/api/diem', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({idKhach: id}) });
+            const response = await res.json();
+            if(response.success) {
+                const kh = response.data;
+                const tienTe = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(kh.chiTieu);
+                let badgeClass = kh.loai === 'VIP' ? 'bg-warning text-dark' : 'bg-secondary text-white';
+                let iconClass = kh.loai === 'VIP' ? 'fa-crown' : 'fa-user';
+                const htmlInfo = `<div class="text-start w-100 p-2"><div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2"><span class="fw-bold text-primary"><i class="fas fa-id-card"></i> ${kh.ten}</span><span class="badge ${badgeClass}"><i class="fas ${iconClass}"></i> ${kh.loai}</span></div><div class="d-flex justify-content-between small mb-1"><span class="text-muted">Tổng chi tiêu:</span><span class="fw-bold text-dark">${tienTe}</span></div><div class="d-flex justify-content-between align-items-center mt-2 p-2 bg-light rounded"><span class="text-primary fw-bold">ĐIỂM TÍCH LŨY:</span><span class="h4 mb-0 text-danger fw-bold">${kh.diem} <small class="fs-6 text-muted">điểm</small></span></div></div>`;
+                document.getElementById('resDiem').innerHTML = htmlInfo;
+            } else { document.getElementById('resDiem').innerHTML = `<span class="text-danger fw-bold"><i class="fas fa-exclamation-circle"></i> ${response.msg}</span>`; }
+        } catch(e) { document.getElementById('resDiem').innerText = "Lỗi kết nối Server!"; }
+    }
+
+    async function checkGhe() {
+        const payload = { idSuat: document.getElementById('idSuat').value, idPhong: document.getElementById('idPhong').value, hang: document.getElementById('hang').value, cot: document.getElementById('cot').value };
+        if(!payload.idSuat) return Swal.fire('Thiếu thông tin', 'Nhập đủ 4 ô nhé!', 'info');
+        document.getElementById('resGhe').innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+        const res = await fetch('/api/ghe', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if(data.success) {
+            let color = '', icon = '', stt = data.trangThai;
+            if (stt.startsWith('Lỗi') || stt.startsWith('Loi')) { color = 'text-warning'; icon = '<i class="fas fa-exclamation-triangle"></i>'; } 
+            else if (stt === 'Trong') { color = 'text-success'; icon = '<i class="fas fa-check-circle"></i>'; } 
+            else if (stt === 'DaDat') { color = 'text-danger'; icon = '<i class="fas fa-user-lock"></i>'; } 
+            else { color = 'text-secondary'; icon = '<i class="fas fa-tools"></i>'; }
+            document.getElementById('resGhe').innerHTML = `<span class="${color} fw-bold fs-4">${icon} ${stt}</span>`;
+        } else { document.getElementById('resGhe').innerHTML = `<span class="text-danger">${data.msg}</span>`; }
+    }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('a.nav-link-custom').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '/' || href === '/tienich') {
+                    e.preventDefault();
+                    let direction = 'next'; if (window.location.pathname === '/tienich' && href === '/') direction = 'back';
+                    handlePageTransition(href, direction);
+                }
+            });
+        });
+    });
+
+    async function handlePageTransition(url, direction) { 
+        const container = document.getElementById('app-container');
+        if (direction === 'next') container.classList.add('slide-out-left'); else container.classList.add('slide-out-right');
+        try {
+            const response = await fetch(url); const text = await response.text();
+            const parser = new DOMParser(); const doc = parser.parseFromString(text, 'text/html');
+            const newContent = doc.querySelector('#app-container').innerHTML;
+            setTimeout(() => {
+                container.innerHTML = newContent; container.classList.remove('slide-out-left', 'slide-out-right');
+                if (direction === 'next') container.classList.add('slide-in-right'); else container.classList.add('slide-in-left');
+                requestAnimationFrame(() => { container.classList.remove('slide-in-right', 'slide-in-left'); });
+                window.history.pushState({}, '', url); executeScripts(doc);
+                document.querySelectorAll('a.nav-link-custom').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        const href = this.getAttribute('href');
+                        if (href === '/' || href === '/tienich') {
+                            e.preventDefault();
+                            let dir = (window.location.pathname === '/tienich' && href === '/') ? 'back' : 'next';
+                            handlePageTransition(href, dir);
+                        }
+                    });
+                });
+            }, 400);
+        } catch (error) { window.location.href = url; }
+    }
+    
+    function executeScripts(sourceDoc) { 
+        const scripts = sourceDoc.querySelectorAll('script');
+        scripts.forEach(oldScript => { if (!oldScript.innerText.includes('handlePageTransition')) { const newScript = document.createElement("script"); Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value)); newScript.appendChild(document.createTextNode(oldScript.innerHTML)); document.body.appendChild(newScript); } });
+    }
+</script>
+
+</body>
+</html>
